@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phone Link launcher</title>
+<meta name="robots" content="noindex">
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F1F4F8;color:#1C1B19;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+  .card{background:#fff;border:1px solid #DCE0E6;border-radius:10px;padding:24px;max-width:440px;width:calc(100% - 32px);box-sizing:border-box;box-shadow:0 1px 2px rgba(16,27,58,.06)}
+  h1{margin:0 0 4px;font-size:18px}
+  p{margin:8px 0;color:#5D6470}
+  .msg{white-space:pre-wrap;background:#F8FAFC;border:1px solid #E9ECF0;border-radius:8px;padding:10px 12px;color:#1C1B19;max-height:200px;overflow:auto}
+  a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 18px;border-radius:6px;background:#26438B;color:#fff;text-decoration:none;font-weight:600;margin-top:12px}
+  a.btn:hover{background:#101B3A}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1 id="t">Opening Phone Link…</h1>
+  <p id="to"></p>
+  <div class="msg" id="body" hidden></div>
+  <a class="btn" id="go" href="#">Open in Phone Link</a>
+  <p style="font-size:13px">If Chrome asks “Open Phone Link?”, tick <b>Always allow</b> and click <b>Open</b>. You can close this tab afterwards.</p>
+</div>
+<script>
+/* Everything after # stays in this browser; it is never sent to the web server. */
+(function(){
+  var q = new URLSearchParams(location.hash.slice(1));
+  var to = (q.get('to') || '').replace(/[^\d+]/g, '');
+  var body = q.get('body') || '';
+  var call = q.get('mode') === 'call';
+  var go = document.getElementById('go');
+  if (!to){ document.getElementById('t').textContent = 'No phone number was given.'; go.hidden = true; return; }
+  var url = call ? 'tel:' + to : 'sms:' + to + (body ? '?body=' + encodeURIComponent(body) : '');
+  document.getElementById('t').textContent = call ? 'Calling with Phone Link…' : 'Texting with Phone Link…';
+  document.getElementById('to').textContent = 'To ' + to;
+  if (body && !call){ var b = document.getElementById('body'); b.textContent = body; b.hidden = false; }
+  go.href = url;
+  history.replaceState(null, '', location.pathname); /* keep the number and message out of browser history */
+  location.href = url;
+})();
+</script>
+</body>
+</html>
